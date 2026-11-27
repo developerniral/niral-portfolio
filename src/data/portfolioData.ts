@@ -140,222 +140,7 @@ export const EXPERIENCE_DATA: ExperienceItem[] = [
     techStack: ["PHP", "WordPress", "React", "MySQL", "JavaScript", "HTML5/CSS3", "REST APIs"]
   }
 ];
-
 export const FEATURED_PROJECTS: ProjectItem[] = [
-  {
-    id: "ecommerce-platform",
-    title: "Enterprise eCommerce Platform",
-    tags: ["Laravel", "Yii", "Eccube", "Prestashop", "jQuery", "Ajax", "PostgreSQL", "Japanese Payment Gateways"],
-    category: "eCommerce",
-    imageUrl: "/assets/projects/ecommerce-main.jpg",
-    description: "Japanese eCommerce Platforms — BeautyHealth, Fujidai, McCoy & SkyPremium",
-    subProjects: [
-      {
-        id: "sub-1",
-        name: "Fujidai",
-        imageUrl: "/assets/projects/fujidai.png",
-        description: "",
-        tags: ["Laravel", "PostgreSQL", "API"]
-      },
-      {
-        id: "sub-2",
-        name: "SkyPremium",
-        imageUrl: "/assets/projects/skypremium.jpg",
-        description: "",
-        tags: ["Yii", "Stripe", "Subscriptions"]
-      },
-      {
-        id: "sub-3",
-        name: "Mykart",
-        imageUrl: "/assets/projects/mykart.png",
-        description: "",
-        tags: ["Laravel", "PostgreSQL", "Caching", "Coupons"]
-      },
-      {
-        id: "sub-4",
-        name: "McCoy",
-        imageUrl: "/assets/projects/selmy.png",
-        description: "",
-        tags: ["Laravel", "REST APIs"]
-      }
-    ],
-    longDescription: "Designed and customized eCommerce solutions for Japanese businesses using Laravel, Yii, EC-CUBE, and PrestaShop, extending existing frameworks to meet unique business requirements. Implemented loyalty point accumulation and redemption with validity periods, admin-controlled coupon rules, customer/agent/vendor workflows with automated commission calculation, recurring product subscriptions with automatic repurchase, complex product and inventory/stock management, and integrations with Japanese payment gateways.",
-    keyFeatures: [
-      "Group-product and inventory/stock management",
-      "Payment gateway integrations (GMO, Kuroneko, Stripe)",
-      "Customer-specific offers and business rules",
-      "Recurring and periodic product purchases",
-      "High-throughput MySQL query optimization for peak sales events"
-    ],
-    architectureDetails: "Worked on the customization and extension of existing eCommerce platforms, translating complex Japanese business requirements into maintainable backend logic, database structures, APIs, and administrative workflows.",
-    codeSnippet: {
-      language: "php",
-      filename: "app/Services/Payment/JapaneseGatewayService.php",
-      code: `<?php
-
-namespace App\\Services\\Payment;
-
-use App\\Contracts\\PaymentGatewayInterface;
-use App\\Exceptions\\PaymentFailedException;
-use Illuminate\\Support\\Facades\\Http;
-
-class JapaneseGatewayService implements PaymentGatewayInterface
-{
-    public function __construct(
-        private string $merchantId,
-        private string $apiKey,
-        private string $endpointUrl
-    ) {}
-
-    public function processTransaction(array $payload): array
-    {
-        $response = Http::withHeaders([
-            'X-Merchant-ID' => $this->merchantId,
-            'Content-Type'  => 'application/json; charset=UTF-8'
-        ])->post($this->endpointUrl . '/settle', [
-            'amount' => $payload['amount'],
-            'currency' => 'JPY',
-            'token' => $payload['card_token'],
-            'security_code' => $payload['cvv'] ?? null
-        ]);
-
-        if (!$response->successful() || $response['result'] !== '0000') {
-            throw new PaymentFailedException($response['error_message'] ?? 'Payment processing failed');
-        }
-
-        return [
-            'transaction_id' => $response['transaction_id'],
-            'status' => 'ok',
-            'raw_response' => $response->json()
-        ];
-    }
-}`
-    }
-  },
-  {
-    id: "resource-management",
-    title: "CRM & Resource Management System",
-    tags: ["Laravel","Yii", "Angular", "PostgreSQL","FCM"],
-    category: "Resource Mgmt",
-    imageUrl: "https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1200&q=80",
-    description: "Enterprise workforce management system with RBAC, reporting, dashboards, and export functionality.",
-    longDescription: "Developed and maintained multiple CRM and enterprise management applications for Japanese organizations, covering staff management, resource management, HR operations, vehicle booking, municipal information services, reporting, and mobile application integration.",
-    keyFeatures: [
-      "Granular Role-Based Access Control (RBAC) down to field level",
-      "Import and export file with various formats CSV/Excel/PDF",
-      "Proper loging ",
-      "Staff and resource management"
-    ],
-    subProjects: [
-       {
-        id: "sub2-1",
-        name: "JHN",
-        imageUrl: "/assets/projects/jhn.png",
-        description: "Developed a resource and staff management platform used by Japanese organizations to manage employees, organizational roles, daily work status, operational activities, and company reporting.",
-        tags: ["Yii", "PostgresSQL", "jQuery"]
-      },
-      {
-        id: "sub2-2",
-        name: "Sendai / Senboku / Morinfo",
-        imageUrl: "/assets/projects/crm1.png",
-        description: "Developed information platforms used by Japanese municipalities to distribute the latest news and information to registered users. Implemented backend workflows and API-based notification functionality supporting companion Flutter mobile applications through Firebase Cloud Messaging.",
-        tags: ["Laravel", "FCM", "PostgresSQL", "Cronjobs", "jQuery", "API"]
-      },
-      {
-        id: "sub2-3",
-        name: "Car Riraku — Vehicle Reservation Platform",
-        imageUrl: "/assets/projects/sub-subscription-portal.jpg",
-        description: "Developed the Laravel backend and RESTful APIs for a vehicle reservation and booking platform with an Angular frontend and companion Flutter mobile application.",
-        tags: ["Laravel", "FCM", "PostgresSQL"]
-      },
-    ],
-    architectureDetails: "Architected using the Yii framework back-end serving optimized REST endpoints to an Angular single-page frontend with cached DB aggregations.",
-    codeSnippet: {
-      language: "php",
-      filename: "components/RbacManager.php",
-      code: `<?php
-
-public static function recoverStuckProcessingRows(): int
-    {
-        $processingStatus  = config('backend.NOTIFICATION_STATUS.PROCESSING');
-        $exceptionalStatus = config('backend.NOTIFICATION_STATUS.EXCEPTIONAL_FAILED');
-        $stuckMinutes      = (int) config('backend.NOTIFICATION_PROCESSING_STUCK_MINUTES', 60);
-        $cutoff            = Carbon::now()->subMinutes($stuckMinutes)->format('Y-m-d H:i:s');
-        $now               = Date('Y-m-d H:i:s');
-
-        $stuckRows = DB::table('notifier_operation_logs')
-            ->where('notified_status', $processingStatus)
-            ->whereNotNull('process_started_at')
-            ->where('process_started_at', '<', $cutoff)
-            ->select('notifier_operation_log_id', 'process_no')
-            ->get();
-
-        if ($stuckRows->isEmpty()) {
-            return 0;
-        }
-
-        $stuckIds = $stuckRows->pluck('notifier_operation_log_id')->all();
-
-        DB::table('notifier_operation_logs')
-            ->whereIn('notifier_operation_log_id', $stuckIds)
-            ->update([
-                'notified_status'      => $exceptionalStatus,
-                'process_completed_at' => $now,
-            ]);
-            }`
-    }
-  },
-  {
-    id: "iot-monitoring",
-    title: "Smart Applications & IoT Solutions",
-    tags: ["Laravel", "Firebase", "Angular", "Real-time", "IoT"],
-    category: "IoT",
-    imageUrl: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1200&q=80",
-    description: "Industrial monitoring platform with real-time dashboards and cloud-connected IoT devices.",
-    longDescription: "Developed real-time Angular dashboards using Firebase Cloud Firestore and RxJS Observables to monitor IoT alerts and device status, implementing nested collections, dynamic queries, real-time subscriptions, and interactive data visualization.",
-    keyFeatures: [
-      "Interactive analytics dashboard with Angular charts & CSV/Excel/PDF export",
-      "Live updating web dashboard powered by Firebase Realtime DB",
-      "Threshold alert engine with automated email & FCM based mobile notification",
-      "Historical data archiving and trend analysis graphs",
-      "Japanese text processing and Regular-expression-based action extraction"
-    ],
-    subProjects: [
-      {
-        id: "sub3-1",
-        name: "Fsensing",
-        imageUrl: "/assets/projects/fsensing.png",
-        description: "",
-        tags: ["Laravel", "Angular", "Firebase"]
-      },
-      {
-        id: "sub3-2",
-        name: "Actra",
-        imageUrl: "/assets/projects/sub-subscription-portal.jpg",
-        description: "",
-        tags: ["Laravel", "PostgreSQL","Regular Expression"]
-      },
-    ],
-    architectureDetails: "Developed an IoT-based safety monitoring application used in construction environments. Connected IoT devices monitor measurements such as height and hook attachment status, with the resulting device information displayed through an interactive administrative dashboard.",
-    codeSnippet: {
-      language: "php",
-      filename: "app/Jobs/ProcessTelemetryData.php",
-      code: `<?php
-   this._subscriptions['alert_log'] = this._subscriptions['alert_log'] = this._firestore
-          .collection<AlertLog>(FirebaseCollection.AlertLog)
-          .doc('documentId')
-          .collection(dates
-            , ref => ref
-            .orderBy('created_at','desc')
-          )          
-          .valueChanges()        
-          .subscribe((data:any) => {    
-            this.alertLogList = data;
-          });
-
-}`
-    }
-  },
   {
     id: "butwal-cricket",
     title: "Butwal Cricket Platform",
@@ -370,33 +155,7 @@ public static function recoverStuckProcessingRows(): int
       "News, event announcements, and gallery management"
     ],
     architectureDetails: "Clean Laravel application leveraging Eloquent ORM relationships with full page caching and media management for high fan engagement during major tournaments.",
-    codeSnippet: {
-      language: "php",
-      filename: "app/Models/Player.php",
-      code: `<?php
-
-namespace App\\Models;
-
-use Illuminate\\Database\\Eloquent\\Model;
-use Illuminate\\Database\\Eloquent\\Relations\\HasMany;
-
-class Player extends Model
-{
-    protected $fillable = ['name', 'role', 'batting_style', 'bowling_style', 'bio'];
-
-    public function matchPerformances(): HasMany
-    {
-        return $this->hasMany(MatchPerformance::class);
-    }
-
-    public function getBattingAverageAttribute(): float
-    {
-        $totalRuns = $this->matchPerformances()->sum('runs');
-        $outs = $this->matchPerformances()->where('is_out', true)->count();
-        return $outs > 0 ? round($totalRuns / $outs, 2) : $totalRuns;
-    }
-}`
-    }
+    
   },
   {
     id: "us-wordpress-platform",
@@ -413,13 +172,7 @@ class Player extends Model
         description: "Custom WordPress theme as per business vibe and custom plugin to handle booking service.",
         tags: ["WordPress","PHP"]
       },
-      {
-        id: "us-sub-2",
-        name: "Liveboard",
-        imageUrl: "/assets/projects/liveboard.jpg",
-        description: "Custom WordPress theme with support for multilanguage feature",
-        tags: ["WordPress", "PHP", "Multilanguage"]
-      }
+      
     ],
     longDescription: "",
     keyFeatures: [
@@ -429,53 +182,10 @@ class Player extends Model
       "Custom REST API integrations connecting WordPress with third-party CRM platforms"
     ],
     architectureDetails: "Architected following official WordPress PHP coding standards. Uses object-oriented plugin architecture, custom REST API endpoints (/wp-json/v2/), transient caching for complex queries, and secure AJAX handlers.",
-    codeSnippet: {
-      language: "php",
-      filename: "wp-content/plugins/custom-business-core/includes/class-payment-handler.php",
-      code: `<?php
-
-namespace CustomBusinessCore\\Includes;
-
-if (!defined('ABSPATH')) {
-    exit; // Exit if accessed directly
-}
-
-class PaymentHandler
-{
-    public function __construct()
-    {
-        add_action('wp_ajax_process_custom_checkout', [$this, 'handle_checkout']);
-        add_action('wp_ajax_nopriv_process_custom_checkout', [$this, 'handle_checkout']);
-    }
-
-    public function handle_checkout(): void
-    {
-        check_ajax_referer('custom_checkout_nonce', 'security');
-
-        $email   = sanitize_email($_POST['email'] ?? '');
-        $amount  = floatval($_POST['amount'] ?? 0);
-        $token   = sanitize_text_field($_POST['stripe_token'] ?? '');
-
-        if (empty($email) || $amount <= 0 || empty($token)) {
-            wp_send_json_error(['message' => 'Invalid payment parameters.'], 400);
-        }
-
-        // Custom transaction processing via Stripe API or gateway SDK
-        $response = $this->process_stripe_charge($token, $amount, $email);
-
-        if ($response['success']) {
-            wp_send_json_success([
-                'message' => 'Payment processed successfully.',
-                'transaction_id' => $response['txn_id']
-            ]);
-        } else {
-            wp_send_json_error(['message' => $response['error']], 400);
-        }
-    }
-}`
-    }
+    
   }
 ];
+
 
 export const TECHNICAL_SKILLS: SkillCategory[] = [
   {
